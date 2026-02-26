@@ -1,0 +1,136 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:YoTools.ViewModels.Tools"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="YoTools.Views.Tools.AesToolView"
+             x:DataType="vm:AesToolViewModel"
+             Background="{StaticResource EditorBackgroundBrush}">
+
+    <Design.DataContext>
+        <vm:AesToolViewModel />
+    </Design.DataContext>
+
+    <DockPanel Margin="16">
+        <!-- 工具栏 -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+            <Button Content="加密" Command="{Binding EncryptCommand}" Theme="{StaticResource PrimaryButtonTheme}"/>
+            <Button Content="解密" Command="{Binding DecryptCommand}" Theme="{StaticResource PrimaryButtonTheme}"/>
+            <Border Width="1" Background="{StaticResource SeparatorBrush}" Margin="8,4"/>
+            <Button Content="生成密钥" Command="{Binding GenerateKeyCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Border Width="1" Background="{StaticResource SeparatorBrush}" Margin="8,4"/>
+            <Button Content="复制结果" Command="{Binding CopyOutputCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Button Content="清空" Command="{Binding ClearCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+        </StackPanel>
+
+        <!-- 参数配置区 -->
+        <Border DockPanel.Dock="Top"
+                Background="{StaticResource TertiaryBackgroundBrush}"
+                CornerRadius="6"
+                Padding="16,12"
+                Margin="0,0,0,12">
+            <Grid RowDefinitions="Auto,12,Auto" ColumnDefinitions="Auto,8,*,24,Auto,8,*">
+                <!-- 第一行 -->
+                <TextBlock Grid.Row="0" Grid.Column="0"
+                           Text="模式:" VerticalAlignment="Center"
+                           Foreground="{StaticResource SecondaryTextBrush}"/>
+                <ComboBox Grid.Row="0" Grid.Column="2"
+                          ItemsSource="{Binding AvailableModes}"
+                          SelectedItem="{Binding SelectedMode}"
+                          HorizontalAlignment="Stretch"/>
+
+                <TextBlock Grid.Row="0" Grid.Column="4"
+                           Text="填充:" VerticalAlignment="Center"
+                           Foreground="{StaticResource SecondaryTextBrush}"/>
+                <ComboBox Grid.Row="0" Grid.Column="6"
+                          ItemsSource="{Binding AvailablePaddings}"
+                          SelectedItem="{Binding SelectedPadding}"
+                          HorizontalAlignment="Stretch"/>
+
+                <!-- 第二行 -->
+                <TextBlock Grid.Row="2" Grid.Column="0"
+                           Text="密钥位数:" VerticalAlignment="Center"
+                           Foreground="{StaticResource SecondaryTextBrush}"/>
+                <ComboBox Grid.Row="2" Grid.Column="2"
+                          ItemsSource="{Binding AvailableKeySizes}"
+                          SelectedItem="{Binding SelectedKeySize}"
+                          HorizontalAlignment="Stretch"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="4"
+                           Text="输出编码:" VerticalAlignment="Center"
+                           Foreground="{StaticResource SecondaryTextBrush}"/>
+                <ComboBox Grid.Row="2" Grid.Column="6"
+                          ItemsSource="{Binding AvailableOutputEncodings}"
+                          SelectedItem="{Binding SelectedOutputEncoding}"
+                          HorizontalAlignment="Stretch"/>
+            </Grid>
+        </Border>
+
+        <!-- 密钥 / IV -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,8,*,24,Auto,8,*" Margin="0,0,0,12">
+            <TextBlock Grid.Column="0" Text="密钥 (Hex):"
+                       VerticalAlignment="Center"
+                       Foreground="{StaticResource SecondaryTextBrush}"/>
+            <TextBox Grid.Column="2" Text="{Binding Key}"
+                     FontFamily="Cascadia Code, JetBrains Mono, Consolas, monospace"
+                     Watermark="十六进制密钥"/>
+
+            <TextBlock Grid.Column="4" Text="IV (Hex):"
+                       VerticalAlignment="Center"
+                       Foreground="{StaticResource SecondaryTextBrush}"/>
+            <TextBox Grid.Column="6" Text="{Binding Iv}"
+                     FontFamily="Cascadia Code, JetBrains Mono, Consolas, monospace"
+                     Watermark="CBC 模式需要 IV"/>
+        </Grid>
+
+        <!-- 状态栏 -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{StaticResource TertiaryBackgroundBrush}"
+                CornerRadius="4"
+                Padding="12,8"
+                Margin="0,12,0,0">
+            <TextBlock Text="{Binding StatusMessage}"
+                       FontSize="12"
+                       Foreground="{StaticResource SuccessBrush}"/>
+        </Border>
+
+        <!-- 主内容区 -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 输入 -->
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top"
+                           Text="输入 (明文 / 密文)"
+                           FontSize="12" FontWeight="SemiBold"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           Margin="0,0,0,8"/>
+                <TextBox Text="{Binding InputText}"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Theme="{StaticResource CodeTextBoxTheme}"
+                         Watermark="加密时输入明文，解密时输入密文..."/>
+            </DockPanel>
+
+            <!-- 输出 -->
+            <DockPanel Grid.Column="2">
+                <TextBlock DockPanel.Dock="Top"
+                           Text="输出 (密文 / 明文)"
+                           FontSize="12" FontWeight="SemiBold"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           Margin="0,0,0,8"/>
+                <TextBox Text="{Binding OutputText}"
+                         IsReadOnly="True"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Theme="{StaticResource CodeTextBoxTheme}"
+                         Watermark="结果将显示在这里..."/>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

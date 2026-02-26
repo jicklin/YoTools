@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:YoTools.ViewModels.Tools"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="YoTools.Views.Tools.UrlEncodeToolView"
+             x:DataType="vm:UrlEncodeToolViewModel"
+             Background="{StaticResource EditorBackgroundBrush}">
+
+    <Design.DataContext>
+        <vm:UrlEncodeToolViewModel />
+    </Design.DataContext>
+
+    <DockPanel Margin="16">
+        <!-- 工具栏 -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+            <Button Content="编码" Command="{Binding EncodeCommand}" Theme="{StaticResource PrimaryButtonTheme}"/>
+            <Button Content="解码" Command="{Binding DecodeCommand}" Theme="{StaticResource PrimaryButtonTheme}"/>
+            <Button Content="组件编码" Command="{Binding EncodeComponentCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Border Width="1" Background="{StaticResource SeparatorBrush}" Margin="8,4"/>
+            <ToggleSwitch IsChecked="{Binding EncodeAll}"
+                          Content="编码全部字符"
+                          OnContent="开" OffContent="关"
+                          VerticalAlignment="Center"/>
+            <Border Width="1" Background="{StaticResource SeparatorBrush}" Margin="8,4"/>
+            <Button Content="交换" Command="{Binding SwapCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Button Content="复制结果" Command="{Binding CopyOutputCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Button Content="清空" Command="{Binding ClearCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+        </StackPanel>
+
+        <!-- 状态栏 -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{StaticResource TertiaryBackgroundBrush}"
+                CornerRadius="4"
+                Padding="12,8"
+                Margin="0,12,0,0">
+            <TextBlock Text="{Binding StatusMessage}"
+                       FontSize="12"
+                       Foreground="{StaticResource SuccessBrush}"/>
+        </Border>
+
+        <!-- 主内容区 -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 输入 -->
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top"
+                           Text="输入"
+                           FontSize="12" FontWeight="SemiBold"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           Margin="0,0,0,8"/>
+                <TextBox Text="{Binding InputText}"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Theme="{StaticResource CodeTextBoxTheme}"
+                         Watermark="输入要编码或解码的文本..."/>
+            </DockPanel>
+
+            <!-- 输出 -->
+            <DockPanel Grid.Column="2">
+                <TextBlock DockPanel.Dock="Top"
+                           Text="输出"
+                           FontSize="12" FontWeight="SemiBold"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           Margin="0,0,0,8"/>
+                <TextBox Text="{Binding OutputText}"
+                         IsReadOnly="True"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Theme="{StaticResource CodeTextBoxTheme}"
+                         Watermark="结果将显示在这里..."/>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>
