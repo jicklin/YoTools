@@ -1,0 +1,428 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:YoTools.ViewModels.Tools"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="800"
+             x:Class="YoTools.Views.Tools.TimestampToolView"
+             x:DataType="vm:TimestampToolViewModel"
+             Background="{StaticResource EditorBackgroundBrush}">
+             
+    <Design.DataContext>
+        <vm:TimestampToolViewModel />
+    </Design.DataContext>
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="CronFieldTemplate" DataType="vm:CronFieldViewModel">
+            <StackPanel Spacing="16" Margin="8">
+                <!-- Every -->
+                <RadioButton GroupName="{Binding Name}" 
+                             Content="每{Binding Name} (允许通配符 *)" 
+                             IsChecked="{Binding IsTypeEvery}"/>
+                
+                <!-- Range -->
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <RadioButton GroupName="{Binding Name}" 
+                                 Content="周期 从" 
+                                 IsChecked="{Binding IsTypeRange}"
+                                 VerticalAlignment="Center"/>
+                    <NumericUpDown Value="{Binding RangeStart}" Minimum="{Binding MinValue}" Maximum="{Binding MaxValue}" Width="100"/>
+                    <TextBlock Text="-" VerticalAlignment="Center"/>
+                    <NumericUpDown Value="{Binding RangeEnd}" Minimum="{Binding MinValue}" Maximum="{Binding MaxValue}" Width="100"/>
+                </StackPanel>
+                
+                <!-- Interval -->
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <RadioButton GroupName="{Binding Name}" 
+                                 Content="从" 
+                                 IsChecked="{Binding IsTypeInterval}"
+                                 VerticalAlignment="Center"/>
+                    <NumericUpDown Value="{Binding IntervalStart}" Minimum="{Binding MinValue}" Maximum="{Binding MaxValue}" Width="100"/>
+                    <TextBlock Text="{Binding Name} 开始，每" VerticalAlignment="Center"/>
+                    <NumericUpDown Value="{Binding IntervalStep}" Minimum="1" Maximum="60" Width="100"/>
+                    <TextBlock Text="{Binding Name} 执行一次" VerticalAlignment="Center"/>
+                </StackPanel>
+                
+                <!-- Specific -->
+                <StackPanel Spacing="8">
+                    <RadioButton GroupName="{Binding Name}" 
+                                 Content="指定" 
+                                 IsChecked="{Binding IsTypeSpecific}"/>
+                    <ItemsControl ItemsSource="{Binding SpecificItems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="{Binding SpecificColumns}" HorizontalAlignment="Left"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Label}" 
+                                          IsChecked="{Binding IsChecked}" 
+                                          Margin="0,0,8,8"
+                                          Padding="4,0,0,0"
+                                          FontSize="12"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    
+    <DockPanel Margin="16">
+        <!-- 状态栏 -->
+        <Border DockPanel.Dock="Bottom" 
+                Background="{StaticResource TertiaryBackgroundBrush}"
+                CornerRadius="4"
+                Padding="12,8"
+                Margin="0,12,0,0">
+            <TextBlock Text="{Binding StatusMessage}"
+                       FontSize="12"
+                       Foreground="{StaticResource SuccessBrush}"/>
+        </Border>
+        
+        <ScrollViewer>
+            <StackPanel Spacing="20">
+                
+                <!-- 当前时间 -->
+                <Border Background="{StaticResource TertiaryBackgroundBrush}"
+                        CornerRadius="8"
+                        Padding="16">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="当前时间" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"/>
+                            <TextBlock Text="{Binding CurrentDateTime}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="32">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="秒级时间戳" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"/>
+                                <TextBlock Text="{Binding CurrentTimestampSeconds}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="毫秒级时间戳" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"/>
+                                <TextBlock Text="{Binding CurrentTimestampMillis}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="刷新" Command="{Binding RefreshCurrentTimeCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+                    </Grid>
+                </Border>
+                
+                <!-- 时间戳转日期 -->
+                <Border Background="{StaticResource SecondaryBackgroundBrush}"
+                        CornerRadius="8"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Background="{StaticResource ErrorBrush}" CornerRadius="4" Padding="8,4">
+                                <TextBlock Text="时间戳 → 日期" FontSize="12" FontWeight="Bold" Foreground="White"/>
+                            </Border>
+                        </StackPanel>
+                        
+                        <Grid ColumnDefinitions="*,Auto,Auto,*" RowDefinitions="Auto">
+                            <TextBox Grid.Column="0" 
+                                     Text="{Binding TimestampInput}"
+                                     Theme="{StaticResource CodeTextBoxTheme}"
+                                     Watermark="输入时间戳..."
+                                     MinHeight="36"/>
+                            <CheckBox Grid.Column="1" 
+                                      Content="毫秒" 
+                                      IsChecked="{Binding IsMilliseconds}"
+                                      VerticalAlignment="Center"
+                                      Margin="12,0"/>
+                            <Button Grid.Column="2" 
+                                    Content="转换 →" 
+                                    Command="{Binding TimestampToDateCommand}" 
+                                    Theme="{StaticResource PrimaryButtonTheme}"
+                                    Margin="0,0,12,0"/>
+                            <TextBox Grid.Column="3" 
+                                     Text="{Binding ConvertedDateTime}"
+                                     IsReadOnly="True"
+                                     Theme="{StaticResource CodeTextBoxTheme}"
+                                     Watermark="转换结果..."
+                                     MinHeight="36"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                
+                <!-- 日期转时间戳 -->
+                <Border Background="{StaticResource SecondaryBackgroundBrush}"
+                        CornerRadius="8"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Background="#A855F7" CornerRadius="4" Padding="8,4">
+                                <TextBlock Text="日期 → 时间戳" FontSize="12" FontWeight="Bold" Foreground="White"/>
+                            </Border>
+                            <Button Content="现在" Command="{Binding SetNowCommand}" Theme="{StaticResource SecondaryButtonTheme}" Padding="8,4" FontSize="11"/>
+                        </StackPanel>
+                        
+                        <WrapPanel Orientation="Horizontal">
+                            <CalendarDatePicker SelectedDate="{Binding SelectedDate}" MinWidth="130" Margin="0,0,8,8"/>
+                            
+                            <StackPanel Orientation="Horizontal" Margin="0,0,8,8">
+                                <NumericUpDown Value="{Binding SelectedHour}" Minimum="0" Maximum="23" FormatString="00" MinWidth="70"/>
+                                <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0"/>
+                                <NumericUpDown Value="{Binding SelectedMinute}" Minimum="0" Maximum="59" FormatString="00" MinWidth="70"/>
+                                <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0"/>
+                                <NumericUpDown Value="{Binding SelectedSecond}" Minimum="0" Maximum="59" FormatString="00" MinWidth="70"/>
+                            </StackPanel>
+                            
+                            <Button Content="转换 →" 
+                                    Command="{Binding DateToTimestampCommand}" 
+                                    Theme="{StaticResource PrimaryButtonTheme}"
+                                    Margin="4,0,16,8"/>
+                            
+                            <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="秒:" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding ConvertedTimestampSeconds}" IsReadOnly="True" Theme="{StaticResource CodeTextBoxTheme}" MinWidth="140"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="毫秒:" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding ConvertedTimestampMillis}" IsReadOnly="True" Theme="{StaticResource CodeTextBoxTheme}" MinWidth="140"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                
+                <!-- 时间偏移计算 -->
+                <Border Background="{StaticResource SecondaryBackgroundBrush}"
+                        CornerRadius="8"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Background="{StaticResource AccentBrush}" CornerRadius="4" Padding="8,4">
+                                <TextBlock Text="时间偏移计算" FontSize="12" FontWeight="Bold" Foreground="White"/>
+                            </Border>
+                            <Button Content="现在" Command="{Binding SetBaseNowCommand}" Theme="{StaticResource SecondaryButtonTheme}" Padding="8,4" FontSize="11"/>
+                        </StackPanel>
+                        
+                        <StackPanel Spacing="12">
+                            <!-- 基准时间 -->
+                            <WrapPanel Orientation="Horizontal">
+                                <TextBlock Text="基准时间:" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" MinWidth="60" Margin="0,0,0,8"/>
+                                <CalendarDatePicker SelectedDate="{Binding BaseDate}" MinWidth="130" Margin="0,0,8,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <NumericUpDown Value="{Binding BaseHour}" Minimum="0" Maximum="23" FormatString="00" MinWidth="70"/>
+                                    <TextBlock Text=":" VerticalAlignment="Center"/>
+                                    <NumericUpDown Value="{Binding BaseMinute}" Minimum="0" Maximum="59" FormatString="00" MinWidth="70"/>
+                                    <TextBlock Text=":" VerticalAlignment="Center"/>
+                                    <NumericUpDown Value="{Binding BaseSecond}" Minimum="0" Maximum="59" FormatString="00" MinWidth="70"/>
+                                </StackPanel>
+                            </WrapPanel>
+                            
+                            <!-- 偏移量 -->
+                            <WrapPanel Orientation="Horizontal">
+                                <TextBlock Text="偏移量:" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" MinWidth="60" Margin="0,0,0,8"/>
+                                <NumericUpDown Value="{Binding OffsetDays}" Minimum="-9999" Maximum="9999" MinWidth="80" Margin="0,0,4,8"/>
+                                <TextBlock Text="天" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                                <NumericUpDown Value="{Binding OffsetHours}" Minimum="-23" Maximum="23" MinWidth="70" Margin="0,0,4,8"/>
+                                <TextBlock Text="时" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                                <NumericUpDown Value="{Binding OffsetMinutes}" Minimum="-59" Maximum="59" MinWidth="70" Margin="0,0,4,8"/>
+                                <TextBlock Text="分" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                                <NumericUpDown Value="{Binding OffsetSeconds}" Minimum="-59" Maximum="59" MinWidth="70" Margin="0,0,4,8"/>
+                                <TextBlock Text="秒" VerticalAlignment="Center" Margin="0,0,12,8"/>
+                                <Button Content="计算" Command="{Binding CalculateOffsetCommand}" Theme="{StaticResource PrimaryButtonTheme}" Margin="0,0,0,8"/>
+                            </WrapPanel>
+                            
+                            <!-- 结果 -->
+                            <WrapPanel Orientation="Horizontal">
+                                <TextBlock Text="结果:" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" MinWidth="60" Margin="0,0,0,8"/>
+                                <TextBox Text="{Binding CalculatedDateTime}" IsReadOnly="True" Theme="{StaticResource CodeTextBoxTheme}" MinWidth="180" Margin="0,0,16,8"/>
+                                <TextBlock Text="时间戳:" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                                <TextBox Text="{Binding CalculatedTimestamp}" IsReadOnly="True" Theme="{StaticResource CodeTextBoxTheme}" MinWidth="150" Margin="0,0,0,8"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                
+                <!-- 时间差计算 -->
+                <Border Background="{StaticResource SecondaryBackgroundBrush}"
+                        CornerRadius="8"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <Border Background="{StaticResource SuccessBrush}" CornerRadius="4" Padding="8,4" HorizontalAlignment="Left">
+                            <TextBlock Text="时间差计算" FontSize="12" FontWeight="Bold" Foreground="White"/>
+                        </Border>
+                        
+                        <StackPanel Spacing="8">
+                            <!-- 开始时间 -->
+                            <WrapPanel Orientation="Horizontal">
+                                <TextBlock Text="开始时间:" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" MinWidth="60" Margin="0,0,0,8"/>
+                                <CalendarDatePicker SelectedDate="{Binding DiffStartDate}" MinWidth="130" Margin="0,0,8,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <NumericUpDown Value="{Binding DiffStartHour}" Minimum="0" Maximum="23" FormatString="00" MinWidth="70"/>
+                                    <TextBlock Text=":" VerticalAlignment="Center"/>
+                                    <NumericUpDown Value="{Binding DiffStartMinute}" Minimum="0" Maximum="59" FormatString="00" MinWidth="70"/>
+                                    <TextBlock Text=":" VerticalAlignment="Center"/>
+                                    <NumericUpDown Value="{Binding DiffStartSecond}" Minimum="0" Maximum="59" FormatString="00" MinWidth="70"/>
+                                </StackPanel>
+                            </WrapPanel>
+                            
+                            <!-- 结束时间 -->
+                            <WrapPanel Orientation="Horizontal">
+                                <TextBlock Text="结束时间:" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" MinWidth="60" Margin="0,0,0,8"/>
+                                <CalendarDatePicker SelectedDate="{Binding DiffEndDate}" MinWidth="130" Margin="0,0,8,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <NumericUpDown Value="{Binding DiffEndHour}" Minimum="0" Maximum="23" FormatString="00" MinWidth="70"/>
+                                    <TextBlock Text=":" VerticalAlignment="Center"/>
+                                    <NumericUpDown Value="{Binding DiffEndMinute}" Minimum="0" Maximum="59" FormatString="00" MinWidth="70"/>
+                                    <TextBlock Text=":" VerticalAlignment="Center"/>
+                                    <NumericUpDown Value="{Binding DiffEndSecond}" Minimum="0" Maximum="59" FormatString="00" MinWidth="70"/>
+                                </StackPanel>
+                                <Button Content="计算" Command="{Binding CalculateTimeDifferenceCommand}" Theme="{StaticResource PrimaryButtonTheme}" Margin="12,0,0,8"/>
+                            </WrapPanel>
+                            
+                            <!-- 结果 -->
+                            <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock Text="结果:" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" MinWidth="60" Margin="0,0,0,8"/>
+                                <TextBox Text="{Binding TimeDifferenceResult}" 
+                                         IsReadOnly="True" 
+                                         Theme="{StaticResource CodeTextBoxTheme}" 
+                                         AcceptsReturn="True"
+                                         MinWidth="300"
+                                         MinHeight="36"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                
+                <!-- 时区转换 -->
+                <Border Background="{StaticResource SecondaryBackgroundBrush}"
+                        CornerRadius="8"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Background="#F59E0B" CornerRadius="4" Padding="8,4">
+                                <TextBlock Text="时区转换" FontSize="12" FontWeight="Bold" Foreground="White"/>
+                            </Border>
+                            <Button Content="现在" Command="{Binding SetTzNowCommand}" Theme="{StaticResource SecondaryButtonTheme}" Padding="8,4" FontSize="11"/>
+                        </StackPanel>
+                        
+                        <StackPanel Spacing="12">
+                            <WrapPanel Orientation="Horizontal">
+                                <CalendarDatePicker SelectedDate="{Binding TzSourceDate}" MinWidth="130" Margin="0,0,8,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,8,8">
+                                    <NumericUpDown Value="{Binding TzSourceHour}" Minimum="0" Maximum="23" FormatString="00" MinWidth="70"/>
+                                    <TextBlock Text=":" VerticalAlignment="Center"/>
+                                    <NumericUpDown Value="{Binding TzSourceMinute}" Minimum="0" Maximum="59" FormatString="00" MinWidth="70"/>
+                                    <TextBlock Text=":" VerticalAlignment="Center"/>
+                                    <NumericUpDown Value="{Binding TzSourceSecond}" Minimum="0" Maximum="59" FormatString="00" MinWidth="70"/>
+                                </StackPanel>
+                                
+                                <TextBlock Text="从:" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="4,0,4,8"/>
+                                <ComboBox ItemsSource="{Binding TimeZones}" SelectedItem="{Binding SelectedSourceTimeZone}" MinWidth="140" Margin="0,0,8,8"/>
+                                
+                                <TextBlock Text="→" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                                <ComboBox ItemsSource="{Binding TimeZones}" SelectedItem="{Binding SelectedTargetTimeZone}" MinWidth="140" Margin="0,0,8,8"/>
+                                
+                                <Button Content="转换" Command="{Binding ConvertTimeZoneCommand}" Theme="{StaticResource PrimaryButtonTheme}" Margin="4,0,0,8"/>
+                            </WrapPanel>
+                            
+                            <WrapPanel Orientation="Horizontal">
+                                <TextBlock Text="结果:" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox Text="{Binding TzConvertedResult}" IsReadOnly="True" Theme="{StaticResource CodeTextBoxTheme}" MinWidth="300"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                
+                <!-- 周数计算 -->
+                <Border Background="{StaticResource SecondaryBackgroundBrush}"
+                        CornerRadius="8"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <Border Background="#8B5CF6" CornerRadius="4" Padding="8,4" HorizontalAlignment="Left">
+                            <TextBlock Text="周数/季度计算" FontSize="12" FontWeight="Bold" Foreground="White"/>
+                        </Border>
+                        
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="选择日期:" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                            <CalendarDatePicker SelectedDate="{Binding WeekDate}" MinWidth="130" Margin="0,0,8,8"/>
+                            <Button Content="计算" Command="{Binding CalculateWeekNumberCommand}" Theme="{StaticResource PrimaryButtonTheme}" Margin="0,0,12,8"/>
+                            <TextBox Text="{Binding WeekNumberResult}" IsReadOnly="True" Theme="{StaticResource CodeTextBoxTheme}" MinWidth="350" Margin="0,0,0,8"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                
+                <!-- Cron 表达式解析与生成 -->
+                <Border Background="{StaticResource SecondaryBackgroundBrush}"
+                        CornerRadius="8"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <Border Background="#EC4899" CornerRadius="4" Padding="8,4" HorizontalAlignment="Left">
+                            <TextBlock Text="Cron 表达式生成与解析" FontSize="12" FontWeight="Bold" Foreground="White"/>
+                        </Border>
+                        
+                        <!-- Generator Tabs -->
+                        <TabControl Margin="0,0,0,8" MinHeight="250">
+                            <TabItem Header="秒" Content="{Binding CronSecond}" ContentTemplate="{StaticResource CronFieldTemplate}"/>
+                            <TabItem Header="分钟" Content="{Binding CronMinute}" ContentTemplate="{StaticResource CronFieldTemplate}"/>
+                            <TabItem Header="小时" Content="{Binding CronHour}" ContentTemplate="{StaticResource CronFieldTemplate}"/>
+                            <TabItem Header="日期" Content="{Binding CronDay}" ContentTemplate="{StaticResource CronFieldTemplate}"/>
+                            <TabItem Header="月份" Content="{Binding CronMonth}" ContentTemplate="{StaticResource CronFieldTemplate}"/>
+                            <TabItem Header="周几" Content="{Binding CronWeek}" ContentTemplate="{StaticResource CronFieldTemplate}"/>
+                            <TabItem Header="年" Content="{Binding CronYear}" ContentTemplate="{StaticResource CronFieldTemplate}"/>
+                        </TabControl>
+                        
+                        <!-- Fields Breakdown -->
+                        <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4" Margin="0,0,0,16" Padding="8">
+                            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,*,*,*,*,*,*" ShowGridLines="False">
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="秒" HorizontalAlignment="Center" FontWeight="Bold" Margin="0,0,0,4"/>
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="分钟" HorizontalAlignment="Center" FontWeight="Bold" Margin="0,0,0,4"/>
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="小时" HorizontalAlignment="Center" FontWeight="Bold" Margin="0,0,0,4"/>
+                                <TextBlock Grid.Row="0" Grid.Column="3" Text="日期" HorizontalAlignment="Center" FontWeight="Bold" Margin="0,0,0,4"/>
+                                <TextBlock Grid.Row="0" Grid.Column="4" Text="月份" HorizontalAlignment="Center" FontWeight="Bold" Margin="0,0,0,4"/>
+                                <TextBlock Grid.Row="0" Grid.Column="5" Text="周几" HorizontalAlignment="Center" FontWeight="Bold" Margin="0,0,0,4"/>
+                                <TextBlock Grid.Row="0" Grid.Column="6" Text="年份" HorizontalAlignment="Center" FontWeight="Bold" Margin="0,0,0,4"/>
+                                
+                                <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding CronSecond.Value}" IsReadOnly="True" HorizontalAlignment="Stretch" Margin="2" Theme="{StaticResource CodeTextBoxTheme}"/>
+                                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CronMinute.Value}" IsReadOnly="True" HorizontalAlignment="Stretch" Margin="2" Theme="{StaticResource CodeTextBoxTheme}"/>
+                                <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding CronHour.Value}" IsReadOnly="True" HorizontalAlignment="Stretch" Margin="2" Theme="{StaticResource CodeTextBoxTheme}"/>
+                                <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding CronDay.Value}" IsReadOnly="True" HorizontalAlignment="Stretch" Margin="2" Theme="{StaticResource CodeTextBoxTheme}"/>
+                                <TextBox Grid.Row="1" Grid.Column="4" Text="{Binding CronMonth.Value}" IsReadOnly="True" HorizontalAlignment="Stretch" Margin="2" Theme="{StaticResource CodeTextBoxTheme}"/>
+                                <TextBox Grid.Row="1" Grid.Column="5" Text="{Binding CronWeek.Value}" IsReadOnly="True" HorizontalAlignment="Stretch" Margin="2" Theme="{StaticResource CodeTextBoxTheme}"/>
+                                <TextBox Grid.Row="1" Grid.Column="6" Text="{Binding CronYear.Value}" IsReadOnly="True" HorizontalAlignment="Stretch" Margin="2" Theme="{StaticResource CodeTextBoxTheme}"/>
+                            </Grid>
+                        </Border>
+                        
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="表达式:" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,8,8"/>
+                            <TextBox Text="{Binding CronExpression}" 
+                                     Theme="{StaticResource CodeTextBoxTheme}" 
+                                     MinWidth="200"
+                                     Watermark="分 时 日 月 周"
+                                     Margin="0,0,8,8"/>
+                            <Button Content="解析" Command="{Binding ParseCronCommand}" Theme="{StaticResource PrimaryButtonTheme}" Margin="0,0,12,8"/>
+                            <TextBlock Text="格式: 分 时 日 月 周 (支持 * / - , ?)" 
+                                       FontSize="11" 
+                                       Foreground="{StaticResource SecondaryTextBrush}" 
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,0,8"/>
+                        </WrapPanel>
+                        
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto">
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="描述:" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"/>
+                                <TextBox Text="{Binding CronDescription}" 
+                                         IsReadOnly="True" 
+                                         Theme="{StaticResource CodeTextBoxTheme}"
+                                         TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4" Margin="16,0,0,0">
+                                <TextBlock Text="下次 5 次执行时间:" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"/>
+                                <TextBox Text="{Binding CronNextExecutions}" 
+                                         IsReadOnly="True" 
+                                         Theme="{StaticResource CodeTextBoxTheme}"
+                                         AcceptsReturn="True"
+                                         MinHeight="100"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

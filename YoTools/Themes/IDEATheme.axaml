@@ -1,0 +1,66 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <!-- IDEA Dark Theme Colors -->
+    
+    <!-- Background Colors -->
+    <Color x:Key="PrimaryBackground">#2B2B2B</Color>
+    <Color x:Key="SecondaryBackground">#3C3F41</Color>
+    <Color x:Key="TertiaryBackground">#313335</Color>
+    <Color x:Key="PanelBackground">#3C3F41</Color>
+    <Color x:Key="EditorBackground">#2B2B2B</Color>
+    <Color x:Key="SidebarBackground">#3C3F41</Color>
+    <Color x:Key="ToolbarBackground">#3C3F41</Color>
+    <Color x:Key="StatusBarBackground">#3C3F41</Color>
+    
+    <!-- Border Colors -->
+    <Color x:Key="BorderColor">#323232</Color>
+    <Color x:Key="SeparatorColor">#515151</Color>
+    
+    <!-- Text Colors -->
+    <Color x:Key="PrimaryText">#BBBBBB</Color>
+    <Color x:Key="SecondaryText">#808080</Color>
+    <Color x:Key="CodeText">#A9B7C6</Color>
+    <Color x:Key="DisabledText">#5E5E5E</Color>
+    
+    <!-- Accent Colors -->
+    <Color x:Key="AccentColor">#3574F0</Color>
+    <Color x:Key="AccentHover">#4785FF</Color>
+    <Color x:Key="SelectionBackground">#214283</Color>
+    <Color x:Key="HoverBackground">#4E5254</Color>
+    
+    <!-- Status Colors -->
+    <Color x:Key="SuccessColor">#499C54</Color>
+    <Color x:Key="WarningColor">#BE9117</Color>
+    <Color x:Key="ErrorColor">#F44747</Color>
+    <Color x:Key="InfoColor">#3794FF</Color>
+    
+    <!-- Brushes -->
+    <SolidColorBrush x:Key="PrimaryBackgroundBrush" Color="{StaticResource PrimaryBackground}"/>
+    <SolidColorBrush x:Key="SecondaryBackgroundBrush" Color="{StaticResource SecondaryBackground}"/>
+    <SolidColorBrush x:Key="TertiaryBackgroundBrush" Color="{StaticResource TertiaryBackground}"/>
+    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="{StaticResource PanelBackground}"/>
+    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="{StaticResource EditorBackground}"/>
+    <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="{StaticResource SidebarBackground}"/>
+    <SolidColorBrush x:Key="ToolbarBackgroundBrush" Color="{StaticResource ToolbarBackground}"/>
+    <SolidColorBrush x:Key="StatusBarBackgroundBrush" Color="{StaticResource StatusBarBackground}"/>
+    
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}"/>
+    <SolidColorBrush x:Key="SeparatorBrush" Color="{StaticResource SeparatorColor}"/>
+    
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="{StaticResource PrimaryText}"/>
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="{StaticResource SecondaryText}"/>
+    <SolidColorBrush x:Key="CodeTextBrush" Color="{StaticResource CodeText}"/>
+    <SolidColorBrush x:Key="DisabledTextBrush" Color="{StaticResource DisabledText}"/>
+    
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHover}"/>
+    <SolidColorBrush x:Key="SelectionBackgroundBrush" Color="{StaticResource SelectionBackground}"/>
+    <SolidColorBrush x:Key="HoverBackgroundBrush" Color="{StaticResource HoverBackground}"/>
+    
+    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="{StaticResource ErrorColor}"/>
+    <SolidColorBrush x:Key="InfoBrush" Color="{StaticResource InfoColor}"/>
+
+</ResourceDictionary>

@@ -1,0 +1,125 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:YoTools.ViewModels.Tools"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="YoTools.Views.Tools.QrCodeToolView"
+             x:DataType="vm:QrCodeToolViewModel"
+             Background="{StaticResource EditorBackgroundBrush}">
+             
+    <Design.DataContext>
+        <vm:QrCodeToolViewModel />
+    </Design.DataContext>
+    
+    <DockPanel Margin="16">
+        <!-- 工具栏 -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+            <Button Content="生成二维码" Command="{Binding GenerateQrCodeCommand}" Theme="{StaticResource PrimaryButtonTheme}"/>
+            <Button Content="保存图片" Command="{Binding SaveQrCodeCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Border Width="1" Background="{StaticResource SeparatorBrush}" Margin="8,4"/>
+            <Button Content="从图片识别" Command="{Binding LoadAndDecodeImageCommand}" Theme="{StaticResource PrimaryButtonTheme}"/>
+            <Button Content="清空" Command="{Binding ClearCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+        </StackPanel>
+        
+        <!-- 状态栏 -->
+        <Border DockPanel.Dock="Bottom" 
+                Background="{StaticResource TertiaryBackgroundBrush}"
+                CornerRadius="4"
+                Padding="12,8"
+                Margin="0,12,0,0">
+            <TextBlock Text="{Binding StatusMessage}"
+                       FontSize="12"
+                       Foreground="{StaticResource SuccessBrush}"/>
+        </Border>
+        
+        <!-- 主内容区 -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="Auto" MinWidth="320"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- 左侧: 输入和识别结果 -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                
+                <!-- 生成输入 -->
+                <DockPanel Grid.Row="0">
+                    <TextBlock DockPanel.Dock="Top" 
+                               Text="输入文本（自动生成二维码）" 
+                               FontSize="12" 
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               Margin="0,0,0,8"/>
+                    <TextBox Text="{Binding InputText}"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             Theme="{StaticResource CodeTextBoxTheme}"
+                             Watermark="输入要生成二维码的文本、链接等..."/>
+                </DockPanel>
+                
+                <!-- 识别结果 -->
+                <DockPanel Grid.Row="2">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="识别结果" 
+                                   FontSize="12" 
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource SecondaryTextBrush}"/>
+                        <Button Content="复制" 
+                                Command="{Binding CopyDecodedCommand}"
+                                Theme="{StaticResource SecondaryButtonTheme}"
+                                Padding="8,4"
+                                Margin="12,0,0,0"
+                                FontSize="11"/>
+                        <Button Content="用作输入" 
+                                Command="{Binding UseDecodedAsInputCommand}"
+                                Theme="{StaticResource SecondaryButtonTheme}"
+                                Padding="8,4"
+                                Margin="8,0,0,0"
+                                FontSize="11"/>
+                    </StackPanel>
+                    <TextBox Text="{Binding DecodedText}"
+                             IsReadOnly="True"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             Theme="{StaticResource CodeTextBoxTheme}"
+                             Watermark="从图片识别的二维码内容将显示在这里..."/>
+                </DockPanel>
+            </Grid>
+            
+            <!-- 右侧: 二维码预览 -->
+            <Border Grid.Column="2"
+                    Background="{StaticResource TertiaryBackgroundBrush}"
+                    CornerRadius="8"
+                    Padding="16"
+                    MinWidth="320">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" 
+                               Text="二维码预览" 
+                               FontSize="12" 
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               Margin="0,0,0,12"/>
+                    
+                    <!-- 二维码图片 -->
+                    <Border Background="White"
+                            CornerRadius="8"
+                            Padding="16"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                        <Image Source="{Binding QrCodeImage}"
+                               Width="280"
+                               Height="280"
+                               Stretch="Uniform"/>
+                    </Border>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,218 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:YoTools.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             x:Class="YoTools.Views.MainView"
+             x:DataType="vm:MainViewModel">
+             
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+    
+    <DockPanel Background="{StaticResource PrimaryBackgroundBrush}">
+        <!-- 顶部工具栏 -->
+        <Border DockPanel.Dock="Top" 
+                Background="{StaticResource ToolbarBackgroundBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="8,6">
+            <DockPanel>
+                <!-- 左侧Logo和标题 -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="12">
+                    <Button Command="{Binding ToggleSidebarCommand}"
+                            Background="Transparent"
+                            Padding="8"
+                            VerticalAlignment="Center">
+                        <PathIcon Data="{StaticResource MenuIcon}" 
+                                  Foreground="{StaticResource PrimaryTextBrush}"
+                                  Width="16" Height="16"/>
+                    </Button>
+                    <TextBlock Text="🛠️ YoTools" 
+                               FontSize="16" 
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource PrimaryTextBrush}"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                
+                <!-- 右侧空间预留 -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="v1.0.0" 
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               FontSize="12"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                
+                <Border />
+            </DockPanel>
+        </Border>
+        
+        <!-- 底部状态栏 -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{StaticResource StatusBarBackgroundBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="12,4">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left"
+                           Text="{Binding StatusMessage}"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           FontSize="12"
+                           VerticalAlignment="Center"/>
+                <TextBlock DockPanel.Dock="Right"
+                           Text="Avalonia UI"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           FontSize="12"
+                           VerticalAlignment="Center"/>
+                <Border />
+            </DockPanel>
+        </Border>
+        
+        <!-- 主体区域 -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <!-- 侧边栏 -->
+                <ColumnDefinition Width="Auto"/>
+                <!-- 分隔线 -->
+                <ColumnDefinition Width="1"/>
+                <!-- 内容区 -->
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- 侧边栏 -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource SidebarBackgroundBrush}"
+                    Width="220"
+                    IsVisible="{Binding IsSidebarExpanded}">
+                <DockPanel>
+                    <!-- 工具列表标题 -->
+                    <TextBlock DockPanel.Dock="Top"
+                               Text="工具列表"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               Margin="12,12,12,8"/>
+                    
+                    <!-- 工具列表 -->
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Tools}" Margin="4,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ToolItemViewModel">
+                                    <Button Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).OpenToolCommand}"
+                                            CommandParameter="{Binding}"
+                                            Theme="{StaticResource SidebarButtonTheme}"
+                                            HorizontalAlignment="Stretch"
+                                            Margin="0,1">
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <PathIcon Data="{Binding IconPath}" 
+                                                      Foreground="{StaticResource AccentBrush}"
+                                                      Width="16" Height="16"/>
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{Binding Name}" 
+                                                           FontSize="13"
+                                                           Foreground="{StaticResource PrimaryTextBrush}"/>
+                                                <TextBlock Text="{Binding Description}" 
+                                                           FontSize="11"
+                                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           MaxWidth="160"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+            
+            <!-- 分隔线 -->
+            <Border Grid.Column="1" 
+                    Background="{StaticResource BorderBrush}"
+                    IsVisible="{Binding IsSidebarExpanded}"/>
+            
+            <!-- 主内容区 -->
+            <Grid Grid.Column="2">
+                <!-- 有打开的标签页时 -->
+                <TabControl ItemsSource="{Binding OpenTabs}"
+                            SelectedItem="{Binding SelectedTab}"
+                            IsVisible="{Binding OpenTabs.Count}"
+                            Background="{StaticResource PrimaryBackgroundBrush}">
+                    <TabControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TabItemViewModel">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Header}" VerticalAlignment="Center"/>
+                                <Button Command="{Binding $parent[TabControl].((vm:MainViewModel)DataContext).CloseTabCommand}"
+                                        CommandParameter="{Binding}"
+                                        Background="Transparent"
+                                        Padding="4"
+                                        VerticalAlignment="Center">
+                                    <PathIcon Data="{StaticResource ClearIcon}" 
+                                              Width="10" Height="10"
+                                              Foreground="{StaticResource SecondaryTextBrush}"/>
+                                </Button>
+                            </StackPanel>
+                        </DataTemplate>
+                    </TabControl.ItemTemplate>
+                    <TabControl.ContentTemplate>
+                        <DataTemplate x:DataType="vm:TabItemViewModel">
+                            <ContentControl Content="{Binding Content}"/>
+                        </DataTemplate>
+                    </TabControl.ContentTemplate>
+                </TabControl>
+                
+                <!-- 空状态欢迎页 -->
+                <Border IsVisible="{Binding !OpenTabs.Count}"
+                        Background="{StaticResource EditorBackgroundBrush}">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="20">
+                        <TextBlock Text="🛠️" FontSize="64" HorizontalAlignment="Center"/>
+                        <TextBlock Text="欢迎使用 YoTools" 
+                                   FontSize="28" 
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="从左侧工具列表选择一个工具开始使用" 
+                                   FontSize="14"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   HorizontalAlignment="Center"/>
+                        
+                        <!-- 快捷工具按钮 -->
+                        <WrapPanel HorizontalAlignment="Center" Margin="0,20,0,0">
+                            <ItemsControl ItemsSource="{Binding Tools}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ToolItemViewModel">
+                                        <Button Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).OpenToolCommand}"
+                                                CommandParameter="{Binding}"
+                                                Margin="8"
+                                                Padding="20,16"
+                                                Background="{StaticResource TertiaryBackgroundBrush}"
+                                                CornerRadius="8">
+                                            <StackPanel Spacing="8" Width="120">
+                                                <PathIcon Data="{Binding IconPath}" 
+                                                          Foreground="{StaticResource AccentBrush}"
+                                                          Width="32" Height="32"
+                                                          HorizontalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Name}" 
+                                                           FontSize="13"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                                           HorizontalAlignment="Center"
+                                                           TextAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:YoTools.ViewModels.Tools"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="YoTools.Views.Tools.XmlToolView"
+             x:DataType="vm:XmlToolViewModel"
+             Background="{StaticResource EditorBackgroundBrush}">
+             
+    <Design.DataContext>
+        <vm:XmlToolViewModel />
+    </Design.DataContext>
+    
+    <DockPanel Margin="16">
+        <!-- 工具栏 -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+            <Button Content="格式化" Command="{Binding FormatCommand}" Theme="{StaticResource PrimaryButtonTheme}"/>
+            <Button Content="压缩" Command="{Binding CompressCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Button Content="验证" Command="{Binding ValidateCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Border Width="1" Background="{StaticResource SeparatorBrush}" Margin="8,4"/>
+            <TextBlock Text="缩进:" VerticalAlignment="Center" Foreground="{StaticResource SecondaryTextBrush}"/>
+            <NumericUpDown Value="{Binding IndentSize}" 
+                           Minimum="1" Maximum="8" 
+                           Increment="1"
+                           FormatString="0"
+                           Width="80"/>
+            <Border Width="1" Background="{StaticResource SeparatorBrush}" Margin="8,4"/>
+            <Button Content="复制结果" Command="{Binding CopyOutputCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Button Content="结果→输入" Command="{Binding UseOutputCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Button Content="清空" Command="{Binding ClearCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+        </StackPanel>
+        
+        <!-- 状态栏 -->
+        <Border DockPanel.Dock="Bottom" 
+                Background="{StaticResource TertiaryBackgroundBrush}"
+                CornerRadius="4"
+                Padding="12,8"
+                Margin="0,12,0,0">
+            <TextBlock Text="{Binding StatusMessage}"
+                       FontSize="12"
+                       Foreground="{StaticResource SuccessBrush}"/>
+        </Border>
+        
+        <!-- 主内容区 - 左右分栏 -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- 输入区 -->
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" 
+                           Text="输入 XML" 
+                           FontSize="12" 
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           Margin="0,0,0,8"/>
+                <TextBox Text="{Binding InputText}"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Theme="{StaticResource CodeTextBoxTheme}"
+                         Watermark="在此输入或粘贴 XML..."/>
+            </DockPanel>
+            
+            <!-- 高亮输出区 -->
+            <DockPanel Grid.Column="2">
+                <TextBlock DockPanel.Dock="Top" 
+                           Text="格式化结果（点击高亮元素可复制）" 
+                           FontSize="12" 
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           Margin="0,0,0,8"/>
+                
+                <Border Background="#1E1E1E"
+                        CornerRadius="6"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1"
+                        Padding="0">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding HighlightedLines}" Margin="12,8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:XmlHighlightLine">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,1">
+                                        <!-- 行号 -->
+                                        <TextBlock Text="{Binding LineNumber}" 
+                                                   Width="36"
+                                                   TextAlignment="Right"
+                                                   Margin="0,0,12,0"
+                                                   FontFamily="Cascadia Code, JetBrains Mono, Consolas, monospace"
+                                                   FontSize="13"
+                                                   Foreground="#4E5254"/>
+                                        
+                                        <!-- 语法高亮 tokens -->
+                                        <ItemsControl ItemsSource="{Binding Tokens}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:XmlToken">
+                                                    <Border Background="Transparent"
+                                                            CornerRadius="2"
+                                                            Cursor="{Binding IsCopyable, Converter={x:Static vm:XmlToolConverters.CopyableToCursor}}">
+                                                        <Border.Styles>
+                                                            <Style Selector="Border:pointerover">
+                                                                <Setter Property="Background" Value="#33FFFFFF"/>
+                                                            </Style>
+                                                        </Border.Styles>
+                                                        <SelectableTextBlock Text="{Binding Text}"
+                                                                   FontFamily="Cascadia Code, JetBrains Mono, Consolas, monospace"
+                                                                   FontSize="13"
+                                                                   Foreground="{Binding Foreground}"/>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

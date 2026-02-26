@@ -1,0 +1,19 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:YoTools.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="using:YoTools.Views"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+        x:Class="YoTools.Views.MainWindow"
+        Icon="/Assets/app-icon.png"
+        Title="YoTools"
+        MinWidth="900"
+        MinHeight="600"
+        Width="1200"
+        Height="800"
+        Background="{StaticResource PrimaryBackgroundBrush}">
+        
+    <views:MainView />
+    
+</Window>

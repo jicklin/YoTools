@@ -1,0 +1,179 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:YoTools.ViewModels.Tools"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="700"
+             x:Class="YoTools.Views.Tools.JwtToolView"
+             x:DataType="vm:JwtToolViewModel"
+             Background="{StaticResource EditorBackgroundBrush}">
+             
+    <Design.DataContext>
+        <vm:JwtToolViewModel />
+    </Design.DataContext>
+    
+    <DockPanel Margin="16">
+        <!-- 工具栏 -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+            <Button Content="解码" Command="{Binding DecodeCommand}" Theme="{StaticResource PrimaryButtonTheme}"/>
+            <Button Content="清空" Command="{Binding ClearCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+        </StackPanel>
+        
+        <!-- 状态栏 -->
+        <Border DockPanel.Dock="Bottom" 
+                Background="{StaticResource TertiaryBackgroundBrush}"
+                CornerRadius="4"
+                Padding="12,8"
+                Margin="0,12,0,0">
+            <TextBlock Text="{Binding StatusMessage}"
+                       FontSize="12"
+                       Foreground="{StaticResource SuccessBrush}"/>
+        </Border>
+        
+        <ScrollViewer>
+            <StackPanel Spacing="16">
+                <!-- JWT 输入 -->
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" 
+                               Text="JWT Token" 
+                               FontSize="12" 
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               Margin="0,0,0,8"/>
+                    <TextBox Text="{Binding JwtInput}"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             MinHeight="80"
+                             Theme="{StaticResource CodeTextBoxTheme}"
+                             Watermark="粘贴 JWT Token (格式: xxxxx.yyyyy.zzzzz)"/>
+                </DockPanel>
+                
+                <!-- Token 信息摘要 -->
+                <Border Background="{StaticResource TertiaryBackgroundBrush}"
+                        CornerRadius="8"
+                        Padding="16"
+                        IsVisible="{Binding Algorithm, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto">
+                        <!-- 算法 -->
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="算法" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"/>
+                            <TextBlock Text="{Binding Algorithm}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
+                        </StackPanel>
+                        
+                        <!-- 签发时间 -->
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="签发时间 (iat)" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"/>
+                            <TextBlock Text="{Binding IssuedAt, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" 
+                                       FontSize="13" 
+                                       Foreground="{StaticResource PrimaryTextBrush}"/>
+                        </StackPanel>
+                        
+                        <!-- 过期时间 -->
+                        <StackPanel Grid.Column="2" Spacing="4">
+                            <TextBlock Text="过期时间 (exp)" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding ExpiresAt, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" 
+                                           FontSize="13" 
+                                           Foreground="{StaticResource PrimaryTextBrush}"/>
+                                <Border Background="{StaticResource ErrorBrush}" 
+                                        CornerRadius="4" 
+                                        Padding="6,2"
+                                        IsVisible="{Binding IsExpired}">
+                                    <TextBlock Text="已过期" FontSize="10" Foreground="White"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                        
+                        <!-- 签发者 -->
+                        <StackPanel Grid.Column="3" Spacing="4">
+                            <TextBlock Text="签发者 (iss)" FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"/>
+                            <TextBlock Text="{Binding Issuer}" 
+                                       FontSize="13" 
+                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                
+                <!-- Header 和 Payload -->
+                <Grid ColumnDefinitions="*,16,*">
+                    <!-- Header -->
+                    <DockPanel Grid.Column="0">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="{StaticResource ErrorBrush}" 
+                                    CornerRadius="4" 
+                                    Padding="8,4"
+                                    Margin="0,0,8,0">
+                                <TextBlock Text="HEADER" FontSize="11" FontWeight="Bold" Foreground="White"/>
+                            </Border>
+                            <TextBlock Text="算法和类型" 
+                                       FontSize="12" 
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       VerticalAlignment="Center"/>
+                            <Button Content="复制" 
+                                    Command="{Binding CopyHeaderCommand}"
+                                    Theme="{StaticResource SecondaryButtonTheme}"
+                                    Padding="8,4"
+                                    Margin="8,0,0,0"
+                                    FontSize="11"/>
+                        </StackPanel>
+                        <TextBox Text="{Binding HeaderJson}"
+                                 IsReadOnly="True"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 MinHeight="150"
+                                 Theme="{StaticResource CodeTextBoxTheme}"/>
+                    </DockPanel>
+                    
+                    <!-- Payload -->
+                    <DockPanel Grid.Column="2">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="#A855F7" 
+                                    CornerRadius="4" 
+                                    Padding="8,4"
+                                    Margin="0,0,8,0">
+                                <TextBlock Text="PAYLOAD" FontSize="11" FontWeight="Bold" Foreground="White"/>
+                            </Border>
+                            <TextBlock Text="数据声明" 
+                                       FontSize="12" 
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       VerticalAlignment="Center"/>
+                            <Button Content="复制" 
+                                    Command="{Binding CopyPayloadCommand}"
+                                    Theme="{StaticResource SecondaryButtonTheme}"
+                                    Padding="8,4"
+                                    Margin="8,0,0,0"
+                                    FontSize="11"/>
+                        </StackPanel>
+                        <TextBox Text="{Binding PayloadJson}"
+                                 IsReadOnly="True"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 MinHeight="150"
+                                 Theme="{StaticResource CodeTextBoxTheme}"/>
+                    </DockPanel>
+                </Grid>
+                
+                <!-- Signature -->
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Border Background="{StaticResource AccentBrush}" 
+                                CornerRadius="4" 
+                                Padding="8,4"
+                                Margin="0,0,8,0">
+                            <TextBlock Text="SIGNATURE" FontSize="11" FontWeight="Bold" Foreground="White"/>
+                        </Border>
+                        <TextBlock Text="签名（Base64Url编码）" 
+                                   FontSize="12" 
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBox Text="{Binding Signature}"
+                             IsReadOnly="True"
+                             TextWrapping="Wrap"
+                             Theme="{StaticResource CodeTextBoxTheme}"/>
+                </DockPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

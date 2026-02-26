@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:YoTools.ViewModels.Tools"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="YoTools.Views.Tools.JsonToolView"
+             x:DataType="vm:JsonToolViewModel"
+             Background="{StaticResource EditorBackgroundBrush}">
+             
+    <Design.DataContext>
+        <vm:JsonToolViewModel />
+    </Design.DataContext>
+    
+    <DockPanel Margin="16">
+        <!-- 工具栏 -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+            <Button Content="格式化" Command="{Binding FormatCommand}" Theme="{StaticResource PrimaryButtonTheme}"/>
+            <Button Content="压缩" Command="{Binding CompressCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Button Content="验证" Command="{Binding ValidateCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Button Content="清空" Command="{Binding ClearCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Border Width="1" Background="{StaticResource SeparatorBrush}" Margin="8,4"/>
+            <Button Content="复制结果" Command="{Binding CopyOutputCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+            <Button Content="结果→输入" Command="{Binding UseOutputCommand}" Theme="{StaticResource SecondaryButtonTheme}"/>
+        </StackPanel>
+        
+        <!-- 状态栏 -->
+        <Border DockPanel.Dock="Bottom" 
+                Background="{StaticResource TertiaryBackgroundBrush}"
+                CornerRadius="4"
+                Padding="12,8"
+                Margin="0,12,0,0">
+            <TextBlock Text="{Binding ErrorMessage}"
+                       FontSize="12"
+                       Foreground="{StaticResource SuccessBrush}"/>
+        </Border>
+        
+        <!-- 主内容区 - 左右分栏 -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- 输入区 -->
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" 
+                           Text="输入 JSON" 
+                           FontSize="12" 
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           Margin="0,0,0,8"/>
+                <TextBox Text="{Binding InputText}"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Theme="{StaticResource CodeTextBoxTheme}"
+                         Watermark="在此输入或粘贴 JSON..."/>
+            </DockPanel>
+            
+            <!-- 输出区 -->
+            <DockPanel Grid.Column="2">
+                <TextBlock DockPanel.Dock="Top" 
+                           Text="输出结果" 
+                           FontSize="12" 
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           Margin="0,0,0,8"/>
+                <TextBox Text="{Binding OutputText}"
+                         IsReadOnly="True"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Theme="{StaticResource CodeTextBoxTheme}"
+                         Watermark="格式化结果将显示在这里..."/>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>
